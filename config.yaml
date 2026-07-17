@@ -38,9 +38,11 @@ providers:
   enabled:
     - sarvam
     - groq
+    - openai
+    # - google    # blocked: the API key's restrictions must allow
+    #             # "Cloud Speech-to-Text API" (console -> Credentials -> key
+    #             # -> API restrictions). Re-enable once fixed.
     # - mock      # free offline dry-run provider; not mixed into real leaderboards
-    # - openai
-    # - google
 
   sarvam:
     model: "saaras:v3"
@@ -50,9 +52,13 @@ providers:
   openai:
     model: "gpt-4o-transcribe"   # alternative: "whisper-1"
     language: "hi"
+    # Script hint only (no drugs/numbers named): without it the model writes
+    # Hindi audio in Urdu script on some clips, which nothing downstream can read.
+    prompt: "यह Hindi और English मिली-जुली बोलचाल है। हिंदी देवनागरी लिपि में लिखें, English शब्द Roman लिपि में।"
 
   groq:
     model: "whisper-large-v3"
 
   google:
     language_code: "hi-IN"
+    model: "latest_long"      # Speech-to-Text v1 model name

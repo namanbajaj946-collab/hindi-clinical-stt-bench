@@ -180,6 +180,7 @@ def draw_chart(overall: List[dict], path: Path) -> None:
 
     bar_width, gap = 0.16, 0.015  # thin bars, a sliver of surface between the pair
     top = 0.0
+    label_height = {}  # provider -> y of the last label, to dodge collisions
     for i, condition in enumerate(conditions):
         shift = (i - (len(conditions) - 1) / 2) * (bar_width + gap)
         for x, provider in enumerate(providers):
@@ -188,8 +189,15 @@ def draw_chart(overall: List[dict], path: Path) -> None:
                 continue
             ax.bar(x + shift, 100 * value, width=bar_width, color=SERIES[condition],
                    zorder=3, label=condition if x == 0 else None)
+            # When both bars of a provider are nearly equal, side-by-side
+            # labels overlap; lift the second one clear of the first.
+            lift = 3
+            previous = label_height.get(provider)
+            if previous is not None and abs(previous - 100 * value) < 3.0:
+                lift = 14
+            label_height[provider] = 100 * value
             ax.annotate(f"{100 * value:.1f}%", (x + shift, 100 * value),
-                        xytext=(0, 3), textcoords="offset points",
+                        xytext=(0, lift), textcoords="offset points",
                         ha="center", va="bottom", fontsize=8, color=INK_SOFT)
             top = max(top, 100 * value)
 

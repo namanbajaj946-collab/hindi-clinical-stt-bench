@@ -25,17 +25,24 @@ class OpenAIProvider(Provider):
         self.client = OpenAI()  # reads OPENAI_API_KEY from the environment
         self.model = settings.get("model", "gpt-4o-transcribe")
         self.language = settings.get("language", "hi")
+        # Without a prompt, gpt-4o-transcribe writes Hindi audio in Urdu
+        # (Perso-Arabic) script on some clips and Devanagari on others. The
+        # prompt only pins the SCRIPT -- it names no drugs or numbers, so it
+        # does not leak benchmark content.
+        self.prompt = settings.get("prompt", "")
 
     def transcribe(self, wav_path: Path) -> TranscriptionResult:
+        extra = {"prompt": self.prompt} if self.prompt else {}
         with open(wav_path, "rb") as audio_file:
             response = self.client.audio.transcriptions.create(
                 model=self.model,
                 file=audio_file,
                 language=self.language,
+                **extra,
             )
         return TranscriptionResult(
             text=response.text or "",
             raw=to_plain_dict(response),
             model_version=self.model,
-            mode="transcribe",
+            mode="transcribe+script-prompt" if self.prompt else "transcribe",
         )
