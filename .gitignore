@@ -11,6 +11,13 @@ hf_dataset/
 data/noise/*.wav
 data/manifest.csv
 
+# Original phone recordings + downloaded ambience (imported into audio/raw
+# and data/noise by the runbook steps; originals stay out of git like all audio)
+Recordings sentences and ambience/
+
+# macOS folder metadata
+.DS_Store
+
 # Python
 .venv/
 __pycache__/

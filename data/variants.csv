@@ -1,8 +1,22 @@
-# SAMPLE DATA -- these 6 rows only demonstrate the format. Add rewrites as you notice equivalent spellings in transcripts. Applied to BOTH reference and hypothesis. Lines starting with # are ignored by the pipeline.
 from,to
 बीपी,bp
+b p,bp
 बी पी,bp
+शुगर,sugar
+ड्रॉप्स,drops
+ड्रॉप,drop
+आई ड्रॉप,eye drop
+ऑपरेशन,operation
+प्रॉब्लम,problem
+डिस्चार्ज,discharge
+चेकअप,checkup
+रिपोर्ट,report
+टोकन,token
+मिनट,minute
+यूनिट्स,units
+यूनिट,unit
 एमजी,mg
-टैबलेट,tablet
-टेबलेट,tablet
-दवाई,दवा
+किलो,kilo
+ग्राम,gram
+पर्सेंट,percent
+मैम,ma'am
