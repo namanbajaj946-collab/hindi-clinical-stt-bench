@@ -1,0 +1,18 @@
+# Secrets -- never commit API keys
+.env
+
+# Volunteer audio, model outputs, and derived results stay out of git.
+# The public copies of audio/text will be published separately (CC BY 4.0)
+# via scripts/07_export_hf.py once consent forms are collected.
+audio/
+transcripts/
+results/
+hf_dataset/
+data/noise/*.wav
+data/manifest.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,8 @@
+# SAMPLE DATA -- these 6 rows only demonstrate the format. Replace them with your real, clinically-reviewed sentences before recording. Lines starting with # are ignored by the pipeline.
+sentence_id,bucket,text,drugs,numbers,trap
+a01,A_drug_dose,paracetamol 500 mg दिन में 3 बार खाने के बाद,paracetamol,500;3,SAMPLE ROW — replace. Dose + frequency in one sentence.
+a02,A_drug_dose,amlodipine 5 mg रोज़ रात को एक गोली,amlodipine,5;1,SAMPLE ROW — replace. Sound-alike trap: amlodipine vs amiodarone.
+b01,B_symptom_hinglish,मुझे 3 दिन से बुखार है और खांसी भी हो रही है,,3,SAMPLE ROW — replace. Code-switched symptom description.
+c01,C_doctor_instruction,metformin 500 mg सुबह शाम खाने के साथ लेना है,metformin,500,SAMPLE ROW — replace. Twice-daily instruction.
+d01,D_vitals_numbers,आपका bp 120 बटा 80 है और pulse 72 है,,120;80;72,SAMPLE ROW — replace. Three numbers in a row.
+e01,E_followup,15 दिन बाद report लेकर follow up के लिए आना,,15,SAMPLE ROW — replace. 15 vs 50 (पंद्रह/पचास) confusion trap.

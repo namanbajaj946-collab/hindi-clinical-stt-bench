@@ -1,0 +1,29 @@
+# Pinned versions -- installed and tested on Python 3.9 (macOS arm64).
+# Install with:  pip install -r requirements.txt
+
+# Core numerics + audio I/O
+numpy==2.0.2
+soundfile==0.13.1
+
+# Bundles an ffmpeg binary so audio conversion works even when ffmpeg
+# is not installed system-wide (we call it via subprocess either way).
+imageio-ffmpeg==0.6.0
+
+# Scoring
+jiwer==4.0.0                  # word/character error rate
+indic-transliteration==2.3.82 # Devanagari -> Latin fallback (pinned scheme: HK)
+
+# Config + secrets
+PyYAML==6.0.3
+python-dotenv==1.2.1
+
+# Reporting
+matplotlib==3.9.4
+
+# Provider SDKs (only used when the provider is enabled in config.yaml)
+sarvamai==0.1.28
+openai==2.45.0                # also used for Groq (OpenAI-compatible API)
+google-cloud-speech==2.39.0   # optional provider
+
+# Tests
+pytest==8.4.2

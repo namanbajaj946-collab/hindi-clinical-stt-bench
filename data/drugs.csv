@@ -1,0 +1,8 @@
+# SAMPLE DATA -- these 6 rows only demonstrate the format. Extend/replace with the drugs that actually appear in your sentences. Lines starting with # are ignored by the pipeline.
+canonical,variants,confusable_with
+paracetamol,parasitamol;paracitamol;पैरासिटामोल;पेरासिटामोल,
+amlodipine,amlodipin;अम्लोडिपिन;एम्लोडिपिन,amiodarone
+amiodarone,amiodaron;एमियोडैरोन;एमियोडेरोन,amlodipine
+metformin,metformine;मेटफॉर्मिन;मेटफार्मिन,
+carbamazepine,carbamazepin;कार्बामेज़ेपीन;कार्बामाज़ेपिन,oxcarbazepine
+oxcarbazepine,oxcarbazepin;ऑक्सकार्बाज़ेपीन,carbamazepine

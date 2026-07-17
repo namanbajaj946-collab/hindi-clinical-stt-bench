@@ -1,0 +1,8 @@
+# SAMPLE DATA -- these 6 rows only demonstrate the format. Add rewrites as you notice equivalent spellings in transcripts. Applied to BOTH reference and hypothesis. Lines starting with # are ignored by the pipeline.
+from,to
+बीपी,bp
+बी पी,bp
+एमजी,mg
+टैबलेट,tablet
+टेबलेट,tablet
+दवाई,दवा
