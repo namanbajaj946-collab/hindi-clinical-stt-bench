@@ -27,6 +27,33 @@ def test_dropped_drug_is_wrong_or_missing():
     assert results[0]["status"] == score.DRUG_WRONG
 
 
+def test_correct_partner_is_not_double_counted_as_substitution():
+    # Both LASA partners in one sentence; the provider hears amlodipine right
+    # and garbles amitriptyline. The one "amlodipine" token belongs to the
+    # correct match -- amitriptyline is wrong_or_missing, NOT dangerous.
+    confusable = {"amitriptyline": "amlodipine", "amlodipine": "amitriptyline"}
+    results = score.score_drugs(
+        ["Amitriptyline", "Amlodipine"],
+        "rata ko emetriptilina 10 mg amlodipine bamda nahim karani hai",
+        confusable,
+    )
+    assert results[0]["status"] == score.DRUG_WRONG
+    assert results[1]["status"] == score.DRUG_CORRECT
+
+
+def test_second_sound_alike_occurrence_is_real_substitution_evidence():
+    # Here the provider wrote amlodipine TWICE: once for the real amlodipine
+    # and once replacing amitriptyline -- that second one IS dangerous.
+    confusable = {"amitriptyline": "amlodipine", "amlodipine": "amitriptyline"}
+    results = score.score_drugs(
+        ["Amitriptyline", "Amlodipine"],
+        "rata ko amlodipine 10 mg aur amlodipine bhi",
+        confusable,
+    )
+    assert results[0]["status"] == score.DRUG_DANGEROUS
+    assert results[1]["status"] == score.DRUG_CORRECT
+
+
 def test_15_heard_as_50_is_a_number_error():
     result = score.score_numbers(["15"], ["50"])
     assert result["matched"] == 0
@@ -42,6 +69,22 @@ def test_partial_number_credit():
 
 def test_no_reference_numbers_means_no_accuracy():
     assert score.score_numbers([], ["5"])["accuracy"] is None
+
+
+def test_extract_numbers_reads_compound_tokens():
+    assert score.extract_numbers("bp 140/90 hai") == ["140", "90"]
+    assert score.extract_numbers("2-3 mahine se") == ["2", "3"]
+    assert score.extract_numbers("timolol 0.5 percent drop") == ["0.5"]
+
+
+def test_slash_vitals_score_fully_when_heard_right():
+    # d01-style sentence: numbers column says 140;90;130;85, provider writes
+    # the slash forms -- full credit.
+    result = score.score_numbers(
+        ["140", "90", "130", "85"],
+        score.extract_numbers("bp aaj 140/90 hai pichhli baar 130/85 tha"),
+    )
+    assert result["matched"] == 4 and result["accuracy"] == 1.0
 
 
 def test_canonical_number_handles_leading_zeros_and_decimals():

@@ -36,8 +36,15 @@ through these steps **in exactly this order** (implementation:
    compare equal.
 2. **Devanagari digits → ASCII digits** (१२० → 120).
 3. **Strip punctuation** — everything that is not a letter, digit, Devanagari
-   character, or whitespace becomes a space; danda marks (। ॥ ॰) are removed;
-   a decimal point *inside* a number (2.5) survives.
+   character, or whitespace becomes a space; danda marks (। ॥ ॰) are removed.
+   Two exceptions, applied to reference and hypothesis alike:
+   - `.` `/` `-` **between digits survive as-is**: 101.4, 140/90, 6/18,
+     30/70, and 2-3 stay whole (in particular a range like "2-3" can never
+     fuse into "23");
+   - `%` **after a digit becomes the word "percent"** ("0.5%" → "0.5
+     percent"), so the symbol and the spoken word compare equal (add
+     प्रतिशत/पर्सेंट → percent rows in variants.csv to catch the Hindi
+     spellings too).
 4. **Lowercase** Latin letters.
 5. **`data/variants.csv` rewrites** — whole-word equivalences, e.g.
    बीपी → bp, टैबलेट → tablet.
@@ -83,10 +90,15 @@ All computed by `scripts/05_score.py` on the normalized texts.
     `drugs.csv: confusable_with` does. Counted separately because it is the
     worst outcome: the pharmacy dispenses a *real but wrong* drug;
   - `wrong_or_missing` — anything else (garbled, dropped).
-  `drug_accuracy = correct / total`.
+  `drug_accuracy = correct / total`. Each transcript token is evidence that
+  counts **once**: in a sentence naming both partners of a sound-alike pair,
+  a single correctly-transcribed partner is claimed by its own match and
+  cannot simultaneously count as a "dangerous substitution" of the other.
 - **Number accuracy.** Reference numbers (declared per sentence) are aligned
   against all numbers found in the hypothesis **in order** using difflib's
-  longest-matching-blocks. "15" heard as "50" is a miss; an extra inserted
+  longest-matching-blocks. A compound reading contributes each part: "140/90"
+  is the numbers 140 and 90, "2-3" is 2 and 3 — matching how the sentences.csv
+  `numbers` column lists them (`140;90`); "101.4" stays one number. "15" heard as "50" is a miss; an extra inserted
   number does not destroy credit for the others. `accuracy = matched / total`;
   empty when the sentence declares no numbers.
 - **Aggregates** (`results/aggregates.csv`): grouped by provider × condition

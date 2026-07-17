@@ -8,9 +8,16 @@ drug names (with dangerous sound-alike detection) and numbers.
 from __future__ import annotations
 
 import difflib
+import re
+from collections import Counter
 from typing import Dict, List, Optional
 
 import jiwer
+
+# Inside one token, / and - separate number readings: "140/90" is the two
+# numbers 140 and 90, "2-3" is a range's two ends. A decimal point does NOT
+# separate: "101.4" is one number.
+_NUMBER_SEPARATORS = re.compile(r"[/-]")
 
 DRUG_CORRECT = "correct"
 DRUG_DANGEROUS = "dangerous_substitution"
@@ -37,12 +44,18 @@ def canonical_number(token: str) -> Optional[str]:
 
 
 def extract_numbers(normalized_text: str) -> List[str]:
-    """All number tokens in a normalized text, in the order they appear."""
+    """All number readings in a normalized text, in the order they appear.
+
+    Compound tokens contribute each part: "bp 140/90" yields ["140", "90"],
+    "2-3 din" yields ["2", "3"] -- matching how sentences.csv lists them
+    (numbers="140;90"). "101.4" stays a single number.
+    """
     numbers = []
     for token in normalized_text.split():
-        canon = canonical_number(token)
-        if canon is not None:
-            numbers.append(canon)
+        for part in _NUMBER_SEPARATORS.split(token):
+            canon = canonical_number(part)
+            if canon is not None:
+                numbers.append(canon)
     return numbers
 
 
@@ -57,18 +70,30 @@ def score_drugs(
                              because the pharmacy would dispense a real but
                              wrong drug
     wrong_or_missing       : anything else (garbled or dropped)
+
+    Each hypothesis token is evidence that can be used ONCE. In a sentence
+    naming both partners of a sound-alike pair ("start Amitriptyline, don't
+    stop Amlodipine"), a single "amlodipine" in the transcript belongs to the
+    correctly-heard Amlodipine -- it must not ALSO count as a dangerous
+    substitution of Amitriptyline. Exact matches are therefore claimed first,
+    and substitution evidence only comes from tokens still unclaimed.
     """
-    hyp_tokens = set(normalized_hyp.split())
-    results = []
-    for drug in ref_drugs:
-        drug = drug.strip().lower()
-        if drug in hyp_tokens:
-            status = DRUG_CORRECT
-        elif confusable.get(drug) in hyp_tokens:
-            status = DRUG_DANGEROUS
+    available = Counter(normalized_hyp.split())
+    drugs = [drug.strip().lower() for drug in ref_drugs]
+    results: List[Optional[Dict[str, str]]] = [None] * len(drugs)
+    for i, drug in enumerate(drugs):  # pass 1: claim exact matches
+        if available[drug] > 0:
+            available[drug] -= 1
+            results[i] = {"drug": drug, "status": DRUG_CORRECT}
+    for i, drug in enumerate(drugs):  # pass 2: leftovers are subs or misses
+        if results[i] is not None:
+            continue
+        sound_alike = confusable.get(drug, "")
+        if sound_alike and available[sound_alike] > 0:
+            available[sound_alike] -= 1
+            results[i] = {"drug": drug, "status": DRUG_DANGEROUS}
         else:
-            status = DRUG_WRONG
-        results.append({"drug": drug, "status": status})
+            results[i] = {"drug": drug, "status": DRUG_WRONG}
     return results
 
 

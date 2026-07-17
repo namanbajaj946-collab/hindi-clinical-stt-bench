@@ -63,7 +63,7 @@ results/leaderboard.md + results/failures.md + chart      07_export_hf → hf_da
 | `bucket` | one of `A_drug_dose`, `B_symptom_hinglish`, `C_doctor_instruction`, `D_vitals_numbers`, `E_followup` |
 | `text` | the canonical Hinglish sentence the speaker reads |
 | `drugs` | `;`-separated drug names in the sentence (canonical spelling), empty if none |
-| `numbers` | `;`-separated clinically-important numbers, in spoken order |
+| `numbers` | `;`-separated clinically-important numbers, in spoken order; list a compound reading part by part (BP 140/90 → `140;90`, range 2-3 → `2;3`, but 101.4 stays `101.4`) |
 | `trap` | note to self: what mistake this sentence is designed to catch |
 
 ### `data/drugs.csv`

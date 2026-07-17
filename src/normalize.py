@@ -8,7 +8,9 @@ The EXACT order of steps (also documented in METHODOLOGY.md -- changing the
 order changes scores):
   1. Unicode NFC normalization
   2. Devanagari digits -> ASCII digits
-  3. strip punctuation (decimal points inside numbers survive)
+  3. strip punctuation -- EXCEPT that . / - between digits survive ("101.4",
+     "140/90", "6/18", "2-3" stay whole; "2-3" never becomes "23"), and a %
+     after a digit becomes the word "percent" on both sides
   4. lowercase Latin letters
   5. variants.csv rewrites (whole-word, both scripts)
   6. drug spelling variants -> canonical Latin drug name (from drugs.csv)
@@ -28,27 +30,37 @@ from indic_transliteration import sanscript
 
 from src import hindi_numbers
 
-# Placeholder (a Unicode private-use character that never occurs in text)
-# used to protect decimal points like "0.5" while all other punctuation is
-# being stripped.
-_DOT_PLACEHOLDER = "\ue000"
+# Placeholders (Unicode private-use characters that never occur in real text)
+# that protect . / - while they sit BETWEEN digits, so clinical readings like
+# "101.4", "140/90", and "2-3" survive punctuation stripping in one piece.
+_PROTECTED = {".": "\ue000", "/": "\ue001", "-": "\ue002"}
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
-# Anything that is not a Latin letter, digit, Devanagari character, or
-# whitespace becomes a space. The Devanagari block includes its own
-# punctuation (। ॥ ॰), which is removed separately below.
-_NOT_ALLOWED = re.compile(r"[^0-9a-zA-Zऀ-ॿ\s]")
-_DECIMAL_POINT = re.compile(r"(?<=\d)\.(?=\d)")
+# Anything that is not a Latin letter, digit, Devanagari character,
+# whitespace, or one of the protection placeholders becomes a space. The
+# Devanagari block includes its own punctuation (। ॥ ॰), removed below.
+_NOT_ALLOWED = re.compile(
+    r"[^0-9a-zA-Z\u0900-\u097F\s" + "".join(_PROTECTED.values()) + "]"
+)
+_BETWEEN_DIGITS = re.compile(r"(?<=\d)([./-])(?=\d)")
+_PERCENT_AFTER_DIGIT = re.compile(r"(?<=\d)\s*%")
 _HAS_DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 
 
 def _strip_punctuation(text: str) -> str:
-    text = _DECIMAL_POINT.sub(_DOT_PLACEHOLDER, text)
+    # "0.5%" -> "0.5 percent": said out loud on both sides, and it matches the
+    # पर्सेंट -> percent row in variants.csv. A % NOT after a digit is stripped.
+    text = _PERCENT_AFTER_DIGIT.sub(" percent", text)
+    # 140/90, 6/18, 30/70, 2-3, 101.4 must survive exactly as spoken readings.
+    # In particular "2-3" must stay a range, never fusing into "23".
+    text = _BETWEEN_DIGITS.sub(lambda match: _PROTECTED[match.group(1)], text)
     text = _NOT_ALLOWED.sub(" ", text)
     for devanagari_punct in "।॥॰":
         text = text.replace(devanagari_punct, " ")
-    return text.replace(_DOT_PLACEHOLDER, ".")
+    for character, placeholder in _PROTECTED.items():
+        text = text.replace(placeholder, character)
+    return text
 
 
 def _transliterate_token(token: str) -> str:
@@ -66,10 +78,13 @@ class Normalizer:
     """
 
     def __init__(self, variant_pairs: List[Tuple[str, str]], drug_map: Dict[str, str]):
-        # NFC + lowercase the table entries so they meet the text (which goes
-        # through the same treatment) in an identical form.
+        # Table entries get the same NFC + punctuation-stripping + lowercase
+        # treatment as the text they will meet. Stripping matters for targets
+        # like "ma'am": the text side loses its apostrophe in step 3, so a
+        # rewrite must never re-introduce one.
         def clean(value: str) -> str:
-            return unicodedata.normalize("NFC", value.strip()).lower()
+            value = unicodedata.normalize("NFC", value.strip())
+            return " ".join(_strip_punctuation(value).lower().split())
 
         self._variant_rules = [
             # (?<!\S) / (?!\S) = "not glued to other non-space characters",
