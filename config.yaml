@@ -36,10 +36,10 @@ seed: 42
 # ------------------------------------------------------------
 providers:
   enabled:
-    - mock
-    # - sarvam
+    - sarvam
+    - groq
+    # - mock      # free offline dry-run provider; not mixed into real leaderboards
     # - openai
-    # - groq
     # - google
 
   sarvam:
