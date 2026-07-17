@@ -18,9 +18,27 @@ audio, no real patient data, anywhere. See [METHODOLOGY.md](METHODOLOGY.md)
 for what the numbers mean — including what this benchmark does **not** claim —
 and [RUNBOOK.md](RUNBOOK.md) for the exact commands.
 
-> **SAMPLE DATA notice:** the repo ships with 6 marked SAMPLE sentences so the
-> pipeline can be tested end-to-end. The real sentence set is authored by the
-> project owner (a final-year MBBS student) and replaces them.
+## Results (2026-07-18 run)
+
+60 owner-authored OPD sentences × 1 speaker × 2 conditions, scored against
+Sarvam `saaras:v3`, OpenAI `gpt-4o-transcribe`, and Groq-hosted
+`whisper-large-v3`. Full tables and the worst-failure gallery:
+[docs/results-2026-07-18/](docs/results-2026-07-18/).
+
+![WER by provider](docs/results-2026-07-18/leaderboard_chart.png)
+
+| Provider | WER clean | WER opd | Drug acc. clean | Drug acc. opd | Number acc. clean | Number acc. opd |
+|---|---|---|---|---|---|---|
+| sarvam | **17.1%** | **17.2%** | 80.0% | 73.3% | **80.5%** | **83.1%** |
+| openai | 18.5% | 23.3% | **86.7%** | **80.0%** | 72.7% | 66.2% |
+| groq | 29.6% | 34.8% | 73.3% | 46.7% | 74.0% | 71.4% |
+
+Headlines: Sarvam is essentially noise-proof at this SNR; OpenAI hears drug
+names best but numbers worst (and needs a script-pinning prompt to stop
+writing Hindi audio in Urdu script); Whisper-large-v3's drug accuracy halves
+under OPD noise. Zero dangerous sound-alike substitutions this run. Every
+remaining top-10 failure is a **number** error — ranges ("2-3 महीने"),
+Snellen fractions, and self-corrections defeat all three systems.
 
 ## How it works
 
