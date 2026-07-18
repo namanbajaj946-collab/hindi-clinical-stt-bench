@@ -1,8 +1,8 @@
-"""Render the shareable results card (a 1200x1500 PNG for LinkedIn etc).
+"""Render the shareable results card (a 1200x1200 PNG for LinkedIn etc).
 
 Reads results/aggregates.csv (written by 05_score.py) and draws one designed
-panel: headline, three metric charts (WER, drug accuracy, number accuracy),
-stat tiles, the favourite failure, and honest footnotes.
+panel: headline, the three metric charts (WER, drug accuracy, number
+accuracy), and the repo link. Nothing else -- the graphs are the message.
 
 Run:  python scripts/make_social_card.py
 Out:  results/social_card.png   (copy it into docs/results-<date>/ to publish)
@@ -28,19 +28,9 @@ SURFACE = "#fcfcfb"
 INK, INK_SOFT, BASELINE = "#0b0b0b", "#52514e", "#c3c2b7"
 SERIES = {"clean": "#2a78d6", "opd": "#008300"}  # marks wear these; text never does
 
-LATIN = "Helvetica Neue"          # headings and labels
-DEVANAGARI = "Kohinoor Devanagari"  # the one line that mixes Hindi and English
+LATIN = "Helvetica Neue"  # headings and labels
 
-# ---- editorial lines (update these when you re-run with new data) ----------
-# The three stat tiles and the quote summarize results/failures.md by hand.
-TILES = [
-    ("0", "dangerous sound-alike\ndrug substitutions (LASA)"),
-    ("77/77", "numbers correct under hospital\nnoise — best engine (Sarvam)"),
-    # mathtext arrow: Helvetica Neue has no U+2192 glyph
-    (r"73% $\rightarrow$ 47%", "Whisper drug accuracy\ndrops in hospital noise"),
-]
-QUOTE = ('Favourite failure — "Dolo 650" heard as "दो लोग 650" '
-         '("two people, 650") · gpt-4o-transcribe, OPD noise')
+REPO = "github.com/namanbajaj946-collab/hindi-clinical-stt-bench"
 
 PROVIDERS = [  # fixed row order everywhere: best overall first
     ("sarvam", "Sarvam\nsaaras:v3"),
@@ -99,61 +89,42 @@ def draw_panel(fig, rect, title, tag, metric, xmax, values) -> None:
 def main() -> None:
     print("make_social_card: drawing results/social_card.png ...")
     values = load_overall()
-    fig = plt.figure(figsize=(8, 10), dpi=150)  # 1200 x 1500 px, LinkedIn 4:5
+    fig = plt.figure(figsize=(8, 8), dpi=150)  # 1200 x 1200 px, LinkedIn square
     fig.patch.set_facecolor(SURFACE)
 
-    plt.rcParams["mathtext.fontset"] = "dejavusans"  # for the arrow in the tiles
-
     # ---- header ----
-    fig.text(0.075, 0.972, "HINDI-CLINICAL-STT-BENCH  ·  18 JULY 2026",
+    fig.text(0.075, 0.965, "HINDI-CLINICAL-STT-BENCH  ·  18 JULY 2026",
              fontsize=8.5, color=INK_SOFT, fontfamily=LATIN)
-    fig.text(0.075, 0.925, "What does AI speech-to-text hear\nin a Hindi OPD?",
+    fig.text(0.075, 0.905, "What does AI speech-to-text hear\nin a Hindi OPD?",
              fontsize=23, color=INK, fontfamily=LATIN, fontweight="bold",
              va="center", linespacing=1.3)
-    fig.text(0.075, 0.856,
-             "60 Hinglish clinical sentences · one speaker · clean mic vs hospital "
-             "noise (10 dB SNR)\nscored on what is clinically dangerous: drug names and numbers, "
+    fig.text(0.075, 0.822,
+             "60 Hinglish clinical sentences · clean mic vs hospital noise "
+             "(10 dB SNR)\nscored on what is clinically dangerous: drug names and numbers, "
              "not just word error rate",
              fontsize=10, color=INK_SOFT, fontfamily=LATIN, linespacing=1.5)
 
     # ---- legend for the two conditions (identity is also in each label) ----
     for x, condition, label in [(0.075, "clean", "clean recording"),
                                 (0.26, "opd", "+ hospital noise")]:
-        fig.patches.append(plt.Rectangle((x, 0.8155), 0.018, 0.009,
+        fig.patches.append(plt.Rectangle((x, 0.7565), 0.018, 0.011,
                                          facecolor=SERIES[condition],
                                          transform=fig.transFigure))
-        fig.text(x + 0.026, 0.816, label, fontsize=9.5, color=INK_SOFT,
+        fig.text(x + 0.026, 0.757, label, fontsize=9.5, color=INK_SOFT,
                  fontfamily=LATIN)
 
     # ---- three metric panels ----
     for i, (metric, title, tag, xmax) in enumerate(PANELS):
-        rect = [0.19, 0.635 - i * 0.178, 0.72, 0.105]
+        rect = [0.19, 0.565 - i * 0.22, 0.72, 0.13]
         draw_panel(fig, rect, title, tag, metric, xmax, values)
 
-    # ---- stat tiles ----
-    fig.lines.append(plt.Line2D([0.075, 0.925], [0.245, 0.245], color=BASELINE,
+    # ---- footer: just the repo ----
+    fig.lines.append(plt.Line2D([0.075, 0.925], [0.082, 0.082], color=BASELINE,
                                 linewidth=0.8, transform=fig.transFigure))
-    for x, (number, label) in zip((0.075, 0.395, 0.665), TILES):
-        fig.text(x, 0.208, number, fontsize=21, color=INK, fontfamily=LATIN,
-                 fontweight="bold")
-        fig.text(x, 0.187, label, fontsize=8.8, color=INK_SOFT,
-                 fontfamily=LATIN, va="top", linespacing=1.45)
-
-    # ---- favourite failure (needs the Devanagari-capable font) ----
-    fig.text(0.075, 0.118, QUOTE, fontsize=9.8, color=INK,
-             fontfamily=DEVANAGARI)
-
-    # ---- footer ----
-    fig.lines.append(plt.Line2D([0.075, 0.925], [0.093, 0.093], color=BASELINE,
-                                linewidth=0.8, transform=fig.transFigure))
-    fig.text(0.075, 0.070,
-             "hindi-clinical-stt-bench — open code, methodology & per-clip failure gallery (MIT)",
-             fontsize=9, color=INK, fontfamily=LATIN)
-    fig.text(0.075, 0.038,
-             "Scripted read speech, one speaker, digitally mixed noise — a probe, not a verdict.\n"
-             "WER on transliterated Hinglish is approximate; drug/number metrics are the headline. "
-             "No patient audio or data.",
-             fontsize=8, color=INK_SOFT, fontfamily=LATIN, linespacing=1.5)
+    fig.text(0.075, 0.044, REPO, fontsize=10.5, color=INK, fontfamily=LATIN,
+             fontweight="bold")
+    fig.text(0.925, 0.044, "open code · methodology · failure gallery (MIT)",
+             fontsize=8.5, color=INK_SOFT, fontfamily=LATIN, ha="right")
 
     out = common.RESULTS_DIR / "social_card.png"
     fig.savefig(out, facecolor=fig.get_facecolor())
@@ -164,7 +135,6 @@ def main() -> None:
 if __name__ == "__main__":
     # Fail loudly if the fonts are missing (e.g. on a non-Mac machine).
     available = {f.name for f in font_manager.fontManager.ttflist}
-    for family in (LATIN, DEVANAGARI):
-        if family not in available:
-            raise SystemExit(f"ERROR: font '{family}' not found on this machine.")
+    if LATIN not in available:
+        raise SystemExit(f"ERROR: font '{LATIN}' not found on this machine.")
     main()

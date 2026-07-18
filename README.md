@@ -20,7 +20,9 @@ and [RUNBOOK.md](RUNBOOK.md) for the exact commands.
 
 ## Results (2026-07-18 run)
 
-60 owner-authored OPD sentences × 1 speaker × 2 conditions, scored against
+60 owner-authored OPD sentences × 2 conditions, read by four volunteer
+speakers (the clips share one collapsed speaker label in the manifest),
+scored against
 Sarvam `saaras:v3`, OpenAI `gpt-4o-transcribe`, and Groq-hosted
 `whisper-large-v3`. Full tables and the worst-failure gallery:
 [docs/results-2026-07-18/](docs/results-2026-07-18/).
