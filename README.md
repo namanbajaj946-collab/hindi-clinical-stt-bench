@@ -29,16 +29,26 @@ Sarvam `saaras:v3`, OpenAI `gpt-4o-transcribe`, and Groq-hosted
 
 | Provider | WER clean | WER opd | Drug acc. clean | Drug acc. opd | Number acc. clean | Number acc. opd |
 |---|---|---|---|---|---|---|
-| sarvam | **17.1%** | **17.2%** | 80.0% | 73.3% | **80.5%** | **83.1%** |
-| openai | 18.5% | 23.3% | **86.7%** | **80.0%** | 72.7% | 66.2% |
-| groq | 29.6% | 34.8% | 73.3% | 46.7% | 74.0% | 71.4% |
+| sarvam | **15.1%** | **15.9%** | 80.0% | 73.3% | **98.7%** | **100%** |
+| openai | 18.2% | 22.1% | **86.7%** | **80.0%** | 90.9% | 84.4% |
+| groq | 29.4% | 34.9% | 73.3% | 46.7% | 80.5% | 80.5% |
 
-Headlines: Sarvam is essentially noise-proof at this SNR; OpenAI hears drug
-names best but numbers worst (and needs a script-pinning prompt to stop
-writing Hindi audio in Urdu script); Whisper-large-v3's drug accuracy halves
-under OPD noise. Zero dangerous sound-alike substitutions this run. Every
-remaining top-10 failure is a **number** error — ranges ("2-3 महीने"),
-Snellen fractions, and self-corrections defeat all three systems.
+Headlines: Sarvam missed exactly **one number out of 154** across both
+conditions — and none under OPD noise. OpenAI hears drug names best, but
+under noise it invents numbers ("130/85" became "130/40") and whole phrases
+("Dolo 650" became "दो लोग 650"), and it needs a script-pinning prompt to
+stop writing Hindi audio in Urdu script. Whisper-large-v3's drug accuracy
+halves under OPD noise. Zero dangerous sound-alike substitutions this run.
+The failure gallery is dominated by vitals: BP readings, Snellen fractions,
+and a weight ("68 से 61") that every engine except Sarvam garbled.
+
+**Scoring honesty note.** Entity metrics are only as fair as their
+normalization. Our first scoring pass summed adjacent Hindi number words
+("दो तीन महीने" → "5 महीने") and lacked spellings like अठसठ (68) — so it
+flagged transcripts that were actually *correct*. Both bugs were caught by
+auditing the failure gallery against verbatim provider output, fixed
+(`src/hindi_numbers.py`), and everything re-scored before publication; every
+remaining number miss has been hand-verified as a real transcription error.
 
 ## How it works
 

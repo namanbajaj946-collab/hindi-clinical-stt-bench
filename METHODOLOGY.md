@@ -37,14 +37,17 @@ through these steps **in exactly this order** (implementation:
 2. **Devanagari digits → ASCII digits** (१२० → 120).
 3. **Strip punctuation** — everything that is not a letter, digit, Devanagari
    character, or whitespace becomes a space; danda marks (। ॥ ॰) are removed.
-   Two exceptions, applied to reference and hypothesis alike:
+   Three exceptions, applied to reference and hypothesis alike:
    - `.` `/` `-` **between digits survive as-is**: 101.4, 140/90, 6/18,
      30/70, and 2-3 stay whole (in particular a range like "2-3" can never
      fuse into "23");
    - `%` **after a digit becomes the word "percent"** ("0.5%" → "0.5
      percent"), so the symbol and the spoken word compare equal (add
      प्रतिशत/पर्सेंट → percent rows in variants.csv to catch the Hindi
-     spellings too).
+     spellings too);
+   - a digit glued to a following letter **splits apart** ("500mg" →
+     "500 mg", "12.4kg" → "12.4 kg") — engines often fuse the unit onto the
+     number, which would otherwise hide the number from scoring.
 4. **Lowercase** Latin letters.
 5. **`data/variants.csv` rewrites** — whole-word equivalences, e.g.
    बीपी → bp, टैबलेट → tablet.
@@ -53,9 +56,20 @@ through these steps **in exactly this order** (implementation:
    one canonical Latin name.
 7. **Number words → digits** (`src/hindi_numbers.py`) — Hindi number words
    0–100 (every one is an irregular word, so they are a curated dictionary,
-   including spelling variants like पांच/पाँच), composition with सौ/हज़ार
-   (पाँच सौ → 500), आधा/आधी and "half" → 0.5, डेढ़ → 1.5, ढाई → 2.5; English
-   number words zero–hundred.
+   including alternate spellings the engines really produce: पांच/पाँच,
+   छे/छह, अठसठ/अड़सठ, ब्यासी/बयासी), composition with सौ/हज़ार (पाँच सौ →
+   500, एक सौ छब्बीस → 126), English words zero–thousand ("twenty five" →
+   25), fractions आधा/half → 0.5, डेढ़ → 1.5, ढाई → 2.5, सवा → 1.25, and
+   spoken decimals with "point" ("दो पॉइंट फाइव" → 2.5 via variants.csv,
+   "पॉइंट पांच परसेंट" → 0.5 percent). **Two plain number words in a row are
+   separate numbers, never a sum**: "दो तीन महीने" is the spoken range 2-3
+   and becomes `2 3`; "एक एक बूँद" (one drop in each eye) becomes `1 1`.
+   Words combine into one number only where real speech composes one —
+   around a multiplier ("एक सौ चालीस" → 140) or English tens+unit
+   ("twenty five" → 25). The alternate-spelling policy mirrors the drug
+   rule: a complete word that reads as the number counts (सत्यानवे → 97);
+   truncations (निन्याने for 99) and real other words (अवसर for अड़सठ) stay
+   errors.
 8. **Transliterate leftover Devanagari to Latin** using the
    **Harvard-Kyoto scheme** from `indic-transliteration` (version pinned in
    `requirements.txt`), lowercased.

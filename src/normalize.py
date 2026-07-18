@@ -9,8 +9,9 @@ order changes scores):
   1. Unicode NFC normalization
   2. Devanagari digits -> ASCII digits
   3. strip punctuation -- EXCEPT that . / - between digits survive ("101.4",
-     "140/90", "6/18", "2-3" stay whole; "2-3" never becomes "23"), and a %
-     after a digit becomes the word "percent" on both sides
+     "140/90", "6/18", "2-3" stay whole; "2-3" never becomes "23"), a %
+     after a digit becomes the word "percent" on both sides, and a digit
+     glued to a letter splits apart ("500mg" -> "500 mg")
   4. lowercase Latin letters
   5. variants.csv rewrites (whole-word, both scripts)
   6. drug spelling variants -> canonical Latin drug name (from drugs.csv)
@@ -45,6 +46,9 @@ _NOT_ALLOWED = re.compile(
 )
 _BETWEEN_DIGITS = re.compile(r"(?<=\d)([./-])(?=\d)")
 _PERCENT_AFTER_DIGIT = re.compile(r"(?<=\d)\s*%")
+# STT engines often glue the unit to its number ("500mg", "12.4kg"). Splitting
+# every digit->letter boundary makes the number scoreable on its own.
+_DIGIT_THEN_LETTER = re.compile(r"(?<=[0-9])(?=[A-Za-zऀ-ॿ])")
 _HAS_DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 
 
@@ -60,6 +64,7 @@ def _strip_punctuation(text: str) -> str:
         text = text.replace(devanagari_punct, " ")
     for character, placeholder in _PROTECTED.items():
         text = text.replace(placeholder, character)
+    text = _DIGIT_THEN_LETTER.sub(" ", text)
     return text
 
 

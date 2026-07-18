@@ -12,7 +12,7 @@ properly.
 
 ## Why I built this
 
-- Who you are (final-year MBBS student), what you saw in OPD that made
+- Who you are (third-year MBBS student), what you saw in OPD that made
   dictation/transcription feel both inevitable and risky.
 - The gap: STT benchmarks exist for English podcasts, not for "paracetamol 500
   mg दिन में तीन बार" said over OPD noise.
