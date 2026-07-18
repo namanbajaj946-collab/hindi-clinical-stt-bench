@@ -76,6 +76,7 @@ results/leaderboard.md + results/failures.md + chart      07_export_hf → hf_da
 | `data/` | sentence set, drug table, spelling-variants table, noise bed |
 | `audio/raw|processed|noisy/` | recordings (gitignored — audio is released via Hugging Face, not git) |
 | `scripts/01..07_*.py` | the pipeline, in running order |
+| `scripts/make_social_card.py` | renders the shareable results card (PNG) from the aggregates |
 | `src/` | shared library code (normalization, scoring, audio, providers) |
 | `transcripts/`, `results/` | machine outputs (gitignored) |
 | `tests/` | pytest suite + `make_dummy_audio.py` for a zero-cost dry run |
